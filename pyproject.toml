@@ -1,0 +1,11 @@
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["src"]
+markers = [
+  "integration: integration tests (may use fixture repos / local services)",
+  "req(id): links a test to a requirement ID",
+]
+
+[tool.ruff]
+line-length = 100
+target-version = "py311"

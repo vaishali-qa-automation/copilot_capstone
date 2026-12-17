@@ -1,0 +1,28 @@
+{
+  "hooks": {
+    "SessionStart": [
+      {
+        "type": "command",
+        "command": "python3 .github/hooks/scripts/session_start.py",
+        "windows": "python .github/hooks/scripts/session_start.py",
+        "timeout": 10
+      }
+    ],
+    "PreToolUse": [
+      {
+        "type": "command",
+        "command": "python3 .github/hooks/scripts/guard.py",
+        "windows": "python .github/hooks/scripts/guard.py",
+        "timeout": 10
+      }
+    ],
+    "PostToolUse": [
+      {
+        "type": "command",
+        "command": "python3 .github/hooks/scripts/post_edit.py",
+        "windows": "python .github/hooks/scripts/post_edit.py",
+        "timeout": 20
+      }
+    ]
+  }
+}
