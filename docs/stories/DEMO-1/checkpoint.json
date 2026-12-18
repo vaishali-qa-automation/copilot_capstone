@@ -1,7 +1,7 @@
 {
   "story": "DEMO-1",
   "created": "2026-12-17T11:43:41+00:00",
-  "updated": "2026-12-18T09:13:54+00:00",
+  "updated": "2026-12-18T09:37:28+00:00",
   "phases": {
     "requirements": {
       "status": "approved",
@@ -70,13 +70,15 @@
       "approved_at": "2026-12-18T09:13:54+00:00"
     },
     "verify": {
-      "status": "pending",
+      "status": "approved",
       "iterations": 0,
       "limit": 3,
-      "outputs": [],
+      "outputs": [
+        "docs/stories/DEMO-1/verification-report.md"
+      ],
       "note": "",
-      "updated": null,
-      "approved_at": null
+      "updated": "2026-12-18T09:37:28+00:00",
+      "approved_at": "2026-12-18T09:37:28+00:00"
     },
     "pr": {
       "status": "pending",
