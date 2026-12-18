@@ -31,7 +31,14 @@ def main():
     auth = ("Basic " + base64.b64encode(f"{email}:{token}".encode()).decode()) if email else f"Bearer {token}"
     ctx = ssl._create_unverified_context() if "--insecure" in sys.argv else None
     url = f"{base}/rest/api/2/issue/{key}?fields=summary,description,issuetype,priority,status,labels,components,issuelinks,comment"
-    req = urllib.request.Request(url, headers={"Authorization": auth, "Accept": "application/json"})
+    req = urllib.request.Request(
+        url,
+        headers={
+            "Authorization": auth,
+            "Accept": "application/json",
+            "User-Agent": "copilot-capstone-fetch-jira-story/1.0",
+        },
+    )
     try:
         with urllib.request.urlopen(req, context=ctx, timeout=30) as r:
             issue = json.load(r)

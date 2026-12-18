@@ -10,7 +10,7 @@
       "args": ["mcp-atlassian"],
       "env": {
         "JIRA_URL": "${input:jira_url}",
-        "JIRA_PERSONAL_TOKEN": "${input:jira_pat}",
+        "JIRA_PERSONAL_TOKEN": "${env:JIRA_PERSONAL_TOKEN}",
         "JIRA_SSL_VERIFY": "true"
       }
     },
