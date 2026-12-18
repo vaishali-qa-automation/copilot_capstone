@@ -1,0 +1,82 @@
+{
+  "story": "DEMO-1",
+  "created": "2026-12-17T11:43:41+00:00",
+  "updated": "2026-12-18T06:08:36+00:00",
+  "phases": {
+    "requirements": {
+      "status": "approved",
+      "iterations": 1,
+      "limit": 3,
+      "outputs": [
+        "docs/stories/DEMO-1/requirements.md"
+      ],
+      "note": "Jira access failed: Jira returned HTTP 403 for EPMCDMETST-80773: Forbidden",
+      "updated": "2026-12-18T06:08:36+00:00",
+      "approved_at": "2026-12-18T06:08:36+00:00"
+    },
+    "architecture": {
+      "status": "pending",
+      "iterations": 0,
+      "limit": 2,
+      "outputs": [],
+      "note": "",
+      "updated": null,
+      "approved_at": null
+    },
+    "design_review": {
+      "status": "pending",
+      "iterations": 0,
+      "limit": 2,
+      "outputs": [],
+      "note": "",
+      "updated": null,
+      "approved_at": null
+    },
+    "planning": {
+      "status": "pending",
+      "iterations": 0,
+      "limit": 2,
+      "outputs": [],
+      "note": "",
+      "updated": null,
+      "approved_at": null
+    },
+    "implementation": {
+      "status": "pending",
+      "iterations": 0,
+      "limit": 3,
+      "outputs": [],
+      "note": "",
+      "updated": null,
+      "approved_at": null
+    },
+    "review": {
+      "status": "pending",
+      "iterations": 0,
+      "limit": 3,
+      "outputs": [],
+      "note": "",
+      "updated": null,
+      "approved_at": null
+    },
+    "verify": {
+      "status": "pending",
+      "iterations": 0,
+      "limit": 3,
+      "outputs": [],
+      "note": "",
+      "updated": null,
+      "approved_at": null
+    },
+    "pr": {
+      "status": "pending",
+      "iterations": 0,
+      "limit": 2,
+      "outputs": [],
+      "note": "",
+      "updated": null,
+      "approved_at": null
+    }
+  },
+  "tasks": {}
+}
