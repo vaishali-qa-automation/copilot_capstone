@@ -5,17 +5,25 @@ from pathlib import Path
 
 import pytest
 
+from docsync.cli import main
+from docsync.headings import SourceUnavailableError
+
 
 @pytest.mark.integration
-def test_module_entry_is_runnable():
+def test_module_entry_is_runnable(tmp_path):
     """NFR-003: python -m docsync exits through the CLI entry point."""
     repository_root = Path(__file__).resolve().parents[1]
     environment = os.environ.copy()
     environment["PYTHONPATH"] = str(repository_root / "src")
+    (tmp_path / "docs").mkdir()
+    (tmp_path / "docs" / "guide.md").write_text("# Guide\n", encoding="utf-8")
+    (tmp_path / "README.md").write_bytes(
+        b"<!-- docsync:start -->\nold\n<!-- docsync:end -->\n"
+    )
 
     result = subprocess.run(
         [sys.executable, "-m", "docsync"],
-        cwd=repository_root,
+        cwd=tmp_path,
         env=environment,
         check=False,
         capture_output=True,
@@ -23,3 +31,107 @@ def test_module_entry_is_runnable():
     )
 
     assert result.returncode == 0
+
+
+@pytest.mark.req("FR-001")
+def test_successful_pipeline_returns_zero(tmp_path, monkeypatch):
+    """The CLI composes discovery, labels, rendering, and README update."""
+    (tmp_path / "docs").mkdir()
+    (tmp_path / "docs" / "guide.md").write_text("# Guide\n", encoding="utf-8")
+    readme = tmp_path / "README.md"
+    readme.write_bytes(
+        b"before\n<!-- docsync:start -->\nold\n<!-- docsync:end -->\nafter\n"
+    )
+    monkeypatch.chdir(tmp_path)
+
+    assert main() == 0
+    assert readme.read_bytes() == (
+        b"before\n<!-- docsync:start -->\n- [Guide](docs/guide.md)\n"
+        b"<!-- docsync:end -->\nafter\n"
+    )
+
+
+@pytest.mark.req("FR-003")
+def test_successful_pipeline_prints_exact_generated_index(
+    tmp_path, monkeypatch, capsys
+):
+    """Successful generation prints the exact generated Markdown index."""
+    (tmp_path / "docs").mkdir()
+    (tmp_path / "docs" / "guide.md").write_text("# Guide\n", encoding="utf-8")
+    (tmp_path / "README.md").write_bytes(
+        b"<!-- docsync:start -->\nold\n<!-- docsync:end -->\n"
+    )
+    monkeypatch.chdir(tmp_path)
+
+    assert main() == 0
+    assert capsys.readouterr().out == "- [Guide](docs/guide.md)\n"
+
+
+@pytest.mark.req("FR-001")
+def test_empty_data_reports_exact_not_found_and_preserves_readme(
+    tmp_path, monkeypatch, capsys
+):
+    """Empty discovery reports the fixed Not Found text without writing."""
+    readme = tmp_path / "README.md"
+    original = b"<!-- docsync:start -->\nold\n<!-- docsync:end -->\n"
+    readme.write_bytes(original)
+    monkeypatch.chdir(tmp_path)
+
+    assert main() != 0
+    assert capsys.readouterr().out == (
+        "Not Found: no Markdown files found in docs/\n"
+    )
+    assert readme.read_bytes() == original
+
+
+@pytest.mark.req("FR-002")
+def test_source_unavailable_reports_exact_not_found_and_preserves_readme(
+    tmp_path, monkeypatch, capsys
+):
+    """A typed source failure reports the fixed text without writing."""
+    (tmp_path / "docs").mkdir()
+    (tmp_path / "docs" / "guide.md").write_text("# Guide\n", encoding="utf-8")
+    readme = tmp_path / "README.md"
+    original = b"<!-- docsync:start -->\nold\n<!-- docsync:end -->\n"
+    readme.write_bytes(original)
+    monkeypatch.chdir(tmp_path)
+
+    def unavailable(_source_path):
+        raise SourceUnavailableError("source file unavailable")
+
+    monkeypatch.setattr("docsync.cli.extract_label", unavailable)
+
+    assert main() != 0
+    assert capsys.readouterr().out == "Not Found: source file unavailable\n"
+    assert readme.read_bytes() == original
+
+
+@pytest.mark.req("FR-004")
+def test_missing_readme_reports_exact_not_found_and_preserves_filesystem(
+    tmp_path, monkeypatch, capsys
+):
+    """Missing README reports fixed text and does not create a file."""
+    (tmp_path / "docs").mkdir()
+    (tmp_path / "docs" / "guide.md").write_text("# Guide\n", encoding="utf-8")
+    monkeypatch.chdir(tmp_path)
+
+    assert main() != 0
+    assert capsys.readouterr().out == "Not Found: README.md not found\n"
+    assert not (tmp_path / "README.md").exists()
+
+
+@pytest.mark.req("FR-005")
+def test_invalid_markers_report_error_and_preserve_readme(
+    tmp_path, monkeypatch, capsys
+):
+    """Invalid markers report a fixed error and preserve README bytes."""
+    (tmp_path / "docs").mkdir()
+    (tmp_path / "docs" / "guide.md").write_text("# Guide\n", encoding="utf-8")
+    readme = tmp_path / "README.md"
+    original = b"<!-- docsync:start -->\nold\n"
+    readme.write_bytes(original)
+    monkeypatch.chdir(tmp_path)
+
+    assert main() != 0
+    assert capsys.readouterr().out == "Error: invalid README markers\n"
+    assert readme.read_bytes() == original
