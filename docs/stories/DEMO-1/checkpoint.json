@@ -1,7 +1,7 @@
 {
   "story": "DEMO-1",
   "created": "2026-12-17T11:43:41+00:00",
-  "updated": "2026-12-18T09:37:28+00:00",
+  "updated": "2026-12-18T09:40:03+00:00",
   "phases": {
     "requirements": {
       "status": "approved",
@@ -81,13 +81,15 @@
       "approved_at": "2026-12-18T09:37:28+00:00"
     },
     "pr": {
-      "status": "pending",
+      "status": "approved",
       "iterations": 0,
       "limit": 2,
-      "outputs": [],
+      "outputs": [
+        "docs/stories/DEMO-1/pr-description.md"
+      ],
       "note": "",
-      "updated": null,
-      "approved_at": null
+      "updated": "2026-12-18T09:40:03+00:00",
+      "approved_at": "2026-12-18T09:40:03+00:00"
     }
   },
   "tasks": {

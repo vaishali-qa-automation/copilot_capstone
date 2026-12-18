@@ -4,4 +4,4 @@ All notable changes are documented here. Format: [Keep a Changelog](https://keep
 ## [Unreleased]
 
 ### Added
-- Add the local-only `python -m docsync` command for generating the documentation index from `docs/` into `README.md`.
+- Add DEMO-1: the local-only `python -m docsync` command for generating the documentation index from `docs/` into `README.md`.
