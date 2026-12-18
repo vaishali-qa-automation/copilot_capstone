@@ -1,4 +1,5 @@
 import os
+import socket
 import subprocess
 import sys
 from pathlib import Path
@@ -135,3 +136,24 @@ def test_invalid_markers_report_error_and_preserve_readme(
     assert main() != 0
     assert capsys.readouterr().out == "Error: invalid README markers\n"
     assert readme.read_bytes() == original
+
+
+@pytest.mark.req("NFR-001")
+def test_local_pipeline_does_not_attempt_network_access(
+    tmp_path, monkeypatch
+):
+    """The local-only pipeline completes without opening a network connection."""
+    (tmp_path / "docs").mkdir()
+    (tmp_path / "docs" / "guide.md").write_text("# Guide\n", encoding="utf-8")
+    readme = tmp_path / "README.md"
+    readme.write_bytes(
+        b"<!-- docsync:start -->\nold\n<!-- docsync:end -->\n"
+    )
+    monkeypatch.chdir(tmp_path)
+
+    def unexpected_network_call(*args, **kwargs):
+        raise AssertionError("network access attempted")
+
+    monkeypatch.setattr(socket, "create_connection", unexpected_network_call)
+
+    assert main() == 0
