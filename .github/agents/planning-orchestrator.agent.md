@@ -2,7 +2,7 @@
 name: planning-orchestrator
 description: Orchestrator 1 - runs SDLC phases 1-4 (Requirements, Architecture, Design Review, Implementation Planning) with a human approval gate after every phase.
 tools: ['agent', 'read', 'search', 'execute', 'todo']
-agents: ['requirements-analyst', 'architect', 'design-reviewer', 'planner']
+agents: ['session-manager', 'requirements-analyst', 'architect', 'design-reviewer', 'planner']
 handoffs:
   - label: Start Delivery (phases 5-8)
     agent: delivery-orchestrator
@@ -23,18 +23,32 @@ Load the `checkpoint-protocol` skill before you start.
 - Respect iteration limits via `checkpoint.py iterate`; on exit code 3 stop and ask the human how to proceed.
 - Show the human a short summary plus the file path - never dump whole documents into chat.
 
+## Worker result contract
+Every worker must end its reply with exactly this block:
+```
+RESULT
+status: DONE | NEEDS_INPUT | BLOCKED
+files: <comma-separated paths written/changed, or none>
+summary: <max 8 lines>
+questions: <numbered list, only when status is NEEDS_INPUT>
+```
+
 ## Bootstrap
 1. Get `STORY_ID` (ask if not provided) and the story source: Jira key, Confluence URL, or a file path (.docx/.md/.txt).
-2. `python scripts/checkpoint.py init <STORY_ID>` then `python scripts/checkpoint.py status <STORY_ID>`; resume at the first phase that is not `approved`.
-3. Ensure branch `feature/<STORY_ID>-doc-sync` exists and is checked out (`git switch -c ...` or `git switch ...`); ask before creating it. Create a todo list with the four phases.
+2. Call session-manager `MODE: CHECK`, `STORY_ID`, `SOURCE`, `SOURCE_KIND` (`file`, `identifier` for Jira/Confluence, or `text`). If `decision: NO_UPDATE`, stop and report that existing requirements are unchanged; do not initialize, fetch or create files.
+3. `python scripts/checkpoint.py init <STORY_ID>` then `python scripts/checkpoint.py status <STORY_ID>`; resume at the first phase that is not `approved`.
+4. Ensure branch `feature/<STORY_ID>-doc-sync` exists and is checked out (`git switch -c ...` or `git switch ...`); ask before creating it. Create a todo list with the four phases.
 
 ## Phase 1 - Requirements (requirements-analyst)
 1. `set requirements --status in_progress`.
-2. Call the worker with `MODE: ANALYZE`, `STORY_ID`, `SOURCE`.
-3. If `NEEDS_INPUT`: show the questions (with proposed defaults) to the human, wait for answers, `iterate requirements`, call the worker again. When the worker has no more questions (or the human says "accept defaults"), call with `MODE: FINALIZE` and `ANSWERS`.
-4. If `BLOCKED` (e.g. Jira unreachable): show the error, suggest the fallbacks (paste the story into a file and use `extract_story.py`, or set `JIRA_URL`/`JIRA_PAT` for `fetch_jira_story.py`), wait.
-5. Validate `docs/stories/<ID>/requirements.md` exists and has FR-, NFR-, Assumptions, Clarification Log sections.
-6. Gate -> on approval commit: `git add docs/stories/<ID> && git commit -m "docs(<ID>): add requirements.md"`.
+2. Call the worker with `MODE: ANALYZE`, `STORY_ID`, `SOURCE`, `SOURCE_KIND`.
+3. If the worker returns `decision: NO_UPDATE`, stop and report that the existing requirements already cover the current story.
+4. If the worker returns `decision: NEW_UPDATE` and `READY_FOR_FINALIZE`, call it with `MODE: FINALIZE`, `STORY_ID`, `SOURCE`, `ANSWERS` (use "accept defaults" if no questions were needed).
+5. If `NEEDS_INPUT`: show the questions (with proposed defaults) to the human, wait for answers, `iterate requirements`, call the worker again. When the worker has no more questions (or the human says "accept defaults"), call with `MODE: FINALIZE` and `ANSWERS`.
+6. If `BLOCKED` (e.g. Jira unreachable): show the error, suggest the fallbacks (`fetch_jira_story.py` for Jira REST or `extract_story.py` for a file), wait.
+7. After `FINALIZE`, call session-manager `MODE: REGISTER`, `STORY_ID`, `SOURCE`, `SOURCE_KIND`, `OUTPUT`.
+8. Validate `docs/stories/<ID>/requirements.md` exists and has FR-, NFR-, Assumptions, Clarification Log sections.
+9. Gate -> on approval commit: `git add docs/stories/<ID> && git commit -m "docs(<ID>): add requirements.md"`.
 
 ## Phase 2 - Architecture (architect)
 Call with `MODE: DRAFT`. Validate that `architecture.md` has components table, Mermaid diagram, error-handling table, traceability. Gate -> commit `docs(<ID>): add architecture.md`.

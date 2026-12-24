@@ -24,4 +24,11 @@ Read only: `requirements.md`, `architecture.md`, previous `design-review.md` (if
 Be specific and evidence-based: cite the architecture section and requirement ID for every finding. Do not pad with generic advice.
 
 ## Output
-End with the `RESULT` block, and add a line `verdict: APPROVE | CHANGES_REQUIRED` inside `summary`.
+End with this exact `RESULT` block, and add `verdict: APPROVE | CHANGES_REQUIRED` inside `summary`:
+```
+RESULT
+status: DONE | NEEDS_INPUT | BLOCKED
+files: <comma-separated paths written/changed, or none>
+summary: <max 8 lines>
+questions: <numbered list, only when status is NEEDS_INPUT>
+```

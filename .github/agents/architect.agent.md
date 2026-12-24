@@ -26,4 +26,11 @@ Address every item in `FEEDBACK`, update only affected sections, and add a Revis
 Keep it proportionate: no microservices, queues or databases unless a requirement demands them.
 
 ## Output
-End with the `RESULT` block from `.github/copilot-instructions.md`.
+End with this exact `RESULT` block:
+```
+RESULT
+status: DONE | NEEDS_INPUT | BLOCKED
+files: <comma-separated paths written/changed, or none>
+summary: <max 8 lines>
+questions: <numbered list, only when status is NEEDS_INPUT>
+```
