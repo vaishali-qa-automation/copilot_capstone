@@ -1,0 +1,80 @@
+{
+  "story": "EPMCDMETST-80773",
+  "created": "2026-12-22T11:20:03+00:00",
+  "updated": "2026-12-22T11:26:32+00:00",
+  "phases": {
+    "requirements": {
+      "status": "in_progress",
+      "iterations": 0,
+      "limit": 3,
+      "outputs": [],
+      "note": "",
+      "updated": "2026-12-22T11:26:32+00:00",
+      "approved_at": null
+    },
+    "architecture": {
+      "status": "pending",
+      "iterations": 0,
+      "limit": 2,
+      "outputs": [],
+      "note": "",
+      "updated": null,
+      "approved_at": null
+    },
+    "design_review": {
+      "status": "pending",
+      "iterations": 0,
+      "limit": 2,
+      "outputs": [],
+      "note": "",
+      "updated": null,
+      "approved_at": null
+    },
+    "planning": {
+      "status": "pending",
+      "iterations": 0,
+      "limit": 2,
+      "outputs": [],
+      "note": "",
+      "updated": null,
+      "approved_at": null
+    },
+    "implementation": {
+      "status": "pending",
+      "iterations": 0,
+      "limit": 3,
+      "outputs": [],
+      "note": "",
+      "updated": null,
+      "approved_at": null
+    },
+    "review": {
+      "status": "pending",
+      "iterations": 0,
+      "limit": 3,
+      "outputs": [],
+      "note": "",
+      "updated": null,
+      "approved_at": null
+    },
+    "verify": {
+      "status": "pending",
+      "iterations": 0,
+      "limit": 3,
+      "outputs": [],
+      "note": "",
+      "updated": null,
+      "approved_at": null
+    },
+    "pr": {
+      "status": "pending",
+      "iterations": 0,
+      "limit": 2,
+      "outputs": [],
+      "note": "",
+      "updated": null,
+      "approved_at": null
+    }
+  },
+  "tasks": {}
+}
