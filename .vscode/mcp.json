@@ -1,16 +1,12 @@
 {
-  "inputs": [
-    { "type": "promptString", "id": "jira_url", "description": "Jira base URL", "default": "https://jiraeu.epam.com" },
-    { "type": "promptString", "id": "jira_pat", "description": "Jira Personal Access Token", "password": true }
-  ],
   "servers": {
     "atlassian": {
       "type": "stdio",
       "command": "uvx",
       "args": ["mcp-atlassian"],
       "env": {
-        "JIRA_URL": "${input:jira_url}",
-        "JIRA_PERSONAL_TOKEN": "${input:jira_pat}",
+        "JIRA_URL": "${env:JIRA_URL}",
+        "JIRA_PERSONAL_TOKEN": "${env:JIRA_PAT}",
         "JIRA_SSL_VERIFY": "true"
       }
     },

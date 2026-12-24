@@ -4,7 +4,7 @@ Open this folder in VS Code (GitHub Copilot Chat, agent mode). Two orchestrators
 
 | Orchestrator | Phases | Workers (subagents) | Artifacts in `docs/stories/<ID>/` |
 |---|---|---|---|
-| `planning-orchestrator` | 1 Requirements, 2 Architecture, 3 Design Review, 4 Planning | requirements-analyst, architect, design-reviewer, planner | requirements.md, architecture.md, design-review.md, impl-plan.md |
+| `planning-orchestrator` | 1 Requirements, 2 Architecture, 3 Design Review, 4 Planning | session-manager, requirements-analyst, architect, design-reviewer, planner | requirements.md, architecture.md, design-review.md, impl-plan.md |
 | `delivery-orchestrator` | 5 Implementation, 6 Review, 7 Verify, 8 PR | implementer, code-reviewer, verifier, pr-author | code in `src/` + `tests/`, code-review.md, verification-report.md, pr-description.md, CHANGELOG.md |
 
 ## Setup (5 minutes)
@@ -22,13 +22,16 @@ Open this folder in VS Code (GitHub Copilot Chat, agent mode). Two orchestrators
 4. `/pipeline-status` shows where every story stands. Both orchestrators resume from `checkpoint.json`.
 
 ## No Jira access? Fallbacks
-- Word/markdown: pass the file path; `scripts/extract_story.py` converts it (stdlib only).
-- Jira REST: `export JIRA_URL=... JIRA_PAT=...` then `python scripts/fetch_jira_story.py KEY-123`.
-- Or paste the story text into `docs/stories/<ID>/input/story.md` and tell the orchestrator the source is that file.
+- Word/markdown: pass the file path; `scripts/extract_story.py` converts `.docx` to stdout (stdlib only).
+- Jira REST: `export JIRA_URL=... JIRA_PAT=...` then `python scripts/fetch_jira_story.py KEY-123` to print current story text.
+- Or paste the story text into chat and tell the orchestrator the source is that text.
 
 ## How it fits together
-- **Agents** (`.github/agents/`): 2 orchestrators + 8 workers. Orchestrators can call only the workers listed in their `agents:` field. Workers return a `RESULT` block; they cannot talk to you, so orchestrators relay questions.
-- **Instructions**: `copilot-instructions.md` (global rules) and `instructions/*.instructions.md` (docs, Python, tests via `applyTo`).
+- **Agents** (`.github/agents/`): 2 orchestrators + 8 phase workers + 1 session manager. Orchestrators can call only the agents listed in their `agents:` field. Agents return a `RESULT` block; they cannot talk to you, so orchestrators relay questions.
+- **Session manager**: `session-manager` fingerprints the source and stores `docs/stories/<ID>/session.json`. It stops unchanged duplicate file-source requests; Jira/Confluence requests are fetched directly so the requirements agent can compare current source with existing requirements.
+- **Copilot instructions**: `.github/copilot-instructions.md` contains repository-wide behavior for GitHub Copilot.
+- **Agent instructions**: `.github/agents/*.agent.md` contains each custom agent's workflow, input/output contract and phase rules.
+- **Path instructions**: `.github/instructions/*.instructions.md` applies docs, Python and test rules by file type.
 - **Prompts** (`.github/prompts/`): `/1-start-planning`, `/2-start-delivery`, `/pipeline-status`.
 - **Skills** (`.github/skills/`): `checkpoint-protocol` (state + iteration limits), `sdlc-templates` (all document templates).
 - **Hooks** (`.github/hooks/`): `SessionStart` shows pipeline state; `PreToolUse` blocks force-push / push to main / `.env` edits and blocks writing `src/` or `tests/` before planning is approved; `PostToolUse` syntax-checks edited Python and scans for secrets.

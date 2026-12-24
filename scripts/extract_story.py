@@ -1,12 +1,11 @@
 #!/usr/bin/env python3
-"""Convert a user story file (.docx / .md / .txt) into docs/stories/<STORY>/input/story.md (stdlib only).
+"""Convert a user story file (.docx / .md / .txt) to stdout (stdlib only).
 
-  python scripts/extract_story.py path/to/story.docx STORY-123
+  python scripts/extract_story.py path/to/story.docx
 """
-import shutil
 import sys
-import zipfile
 import xml.etree.ElementTree as ET
+import zipfile
 from pathlib import Path
 
 W = "{http://schemas.openxmlformats.org/wordprocessingml/2006/main}"
@@ -43,21 +42,18 @@ def docx_to_md(path: Path) -> str:
 
 
 def main():
-    if len(sys.argv) != 3:
+    if len(sys.argv) != 2:
         sys.exit(__doc__)
-    src, story = Path(sys.argv[1]), sys.argv[2]
+    src = Path(sys.argv[1])
     if not src.exists():
         sys.exit(f"File not found: {src}")
-    dest = Path("docs/stories") / story / "input" / "story.md"
-    dest.parent.mkdir(parents=True, exist_ok=True)
     ext = src.suffix.lower()
     if ext == ".docx":
-        dest.write_text(docx_to_md(src), encoding="utf-8")
+        sys.stdout.write(docx_to_md(src))
     elif ext in (".md", ".txt"):
-        shutil.copyfile(src, dest)
+        sys.stdout.write(src.read_text(encoding="utf-8"))
     else:
         sys.exit(f"Unsupported file type '{ext}'. Use .docx, .md or .txt, or paste the story text.")
-    print(f"Wrote {dest}")
 
 
 if __name__ == "__main__":

@@ -22,6 +22,16 @@ Load the `checkpoint-protocol` skill before you start.
 - Respect iteration limits via `checkpoint.py iterate`; on exit code 3 stop and ask the human how to proceed.
 - Commits: Conventional Commits on `feature/<ID>-doc-sync`; never push to `main`; never force-push; the push happens only in phase 8 after approval.
 
+## Worker result contract
+Every worker must end its reply with exactly this block:
+```
+RESULT
+status: DONE | NEEDS_INPUT | BLOCKED
+files: <comma-separated paths written/changed, or none>
+summary: <max 8 lines>
+questions: <numbered list, only when status is NEEDS_INPUT>
+```
+
 ## Preconditions (bootstrap)
 1. Get `STORY_ID` (ask if missing).
 2. `python scripts/checkpoint.py require <ID> requirements architecture design_review planning` - if it fails, tell the human which phases are open and point them to **planning-orchestrator**. Stop.
