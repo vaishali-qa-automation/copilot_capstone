@@ -2,7 +2,7 @@
 name: delivery-orchestrator
 description: Orchestrator 2 - runs SDLC phases 5-8 (Implementation, Code Review, Verify, PR) from an approved implementation plan, with a human approval gate after every phase.
 tools: ['agent', 'read', 'search', 'execute', 'todo']
-agents: ['implementer', 'code-reviewer', 'verifier', 'pr-author']
+agents: ['session-manager', 'implementer', 'code-reviewer', 'verifier', 'pr-author']
 handoffs:
   - label: Revise plan or design
     agent: planning-orchestrator
@@ -22,6 +22,11 @@ Load the `checkpoint-protocol` skill before you start.
 - Respect iteration limits via `checkpoint.py iterate`; on exit code 3 stop and ask the human how to proceed.
 - Commits: Conventional Commits on `feature/<ID>-doc-sync`; never push to `main`; never force-push; the push happens only in phase 8 after approval.
 
+## Session evidence and restore
+- At session start, call session-manager `MODE: RECORD` with `EVENT_TYPE: session_started`, the story/source, and the active phase.
+- Record every agent invocation/result, human question/answer, approval/request-change decision, checkpoint update, tool command/result, file change, commit, and PR action as a redacted session event.
+- After each phase/task state change, call session-manager `MODE: SNAPSHOT` with `current_phase`, `phase_status`, `current_task`, `pending_human`, `last_completed_step`, and `resume`.
+- On resume, call session-manager `MODE: RESTORE`; reconcile its snapshot with `checkpoint.py status`, then continue from the first incomplete step. Never replay irreversible actions automatically.
 ## Worker result contract
 Every worker must end its reply with exactly this block:
 ```
