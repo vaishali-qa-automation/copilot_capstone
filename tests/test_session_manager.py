@@ -1,11 +1,23 @@
 """Tests for per-story duplicate-work prevention."""
 
 import json
+import os
+import subprocess
+import sys
 from pathlib import Path
 
 import pytest
 
-from scripts.session_manager import check_session, register_session
+from scripts.session_manager import (
+    check_session,
+    event_path,
+    record_event,
+    register_session,
+    replay_session,
+    restore_session,
+    snapshot_session,
+    state_path,
+)
 
 
 @pytest.mark.req("NFR-003")
@@ -173,3 +185,183 @@ def test_same_pasted_text_and_existing_output_returns_no_update(
     )
 
     assert result["decision"] == "NO_UPDATE"
+
+
+@pytest.mark.req("NFR-003")
+def test_record_and_replay_preserves_integrity_and_redacts_secrets(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """Session events are chained, replayable, and free of secret values."""
+    monkeypatch.setenv("SDLC_DOCS_ROOT", str(tmp_path))
+
+    record_event(
+        "STORY-1",
+        event_type="prompt_received",
+        actor="human",
+        phase="requirements",
+        payload={
+            "prompt": "password=secret123",
+            "token": "ghp_" + ("A" * 36),
+        },
+    )
+
+    replay = replay_session("STORY-1")
+    replay_text = json.dumps(replay)
+
+    assert replay["decision"] == "REPLAY"
+    assert replay["event_count"] == 1
+    assert replay["events"][0]["payload"]["prompt"] == "password[REDACTED]"
+    assert "secret123" not in replay_text
+    assert "ghp_" not in replay_text
+
+
+@pytest.mark.req("NFR-003")
+def test_snapshot_and_restore_reconstruct_resumable_context(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """A snapshot and checkpoint provide safe restore context."""
+    monkeypatch.setenv("SDLC_DOCS_ROOT", str(tmp_path))
+    story_directory = tmp_path / "STORY-1"
+    story_directory.mkdir()
+    (story_directory / "checkpoint.json").write_text(
+        json.dumps({
+            "story": "STORY-1",
+            "phases": {
+                "requirements": {"status": "in_progress"},
+            },
+            "tasks": {},
+        }),
+        encoding="utf-8",
+    )
+
+    snapshot_session(
+        "STORY-1",
+        {
+            "current_phase": "requirements",
+            "phase_status": "in_progress",
+            "current_task": "T-001",
+            "resume": {"next_action": "Continue requirements"},
+        },
+    )
+
+    restored = restore_session("STORY-1")
+
+    assert restored["decision"] == "RESTORE"
+    assert restored["snapshot"]["current_phase"] == "requirements"
+    assert restored["snapshot"]["current_task"] == "T-001"
+    assert restored["checkpoint"]["phases"]["requirements"]["status"] == "in_progress"
+    assert restored["resume"]["next_action"] == "Continue requirements"
+
+
+@pytest.mark.req("NFR-003")
+def test_restore_reconstructs_snapshot_from_event_log(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """A missing session-state file is recovered from the latest snapshot event."""
+    monkeypatch.setenv("SDLC_DOCS_ROOT", str(tmp_path))
+    snapshot_session(
+        "STORY-1",
+        {
+            "current_phase": "architecture",
+            "phase_status": "awaiting_approval",
+            "resume": {"next_action": "Wait for architecture approval"},
+        },
+    )
+    state_path("STORY-1").unlink()
+
+    restored = restore_session("STORY-1")
+
+    assert restored["snapshot"]["current_phase"] == "architecture"
+    assert "reconstructed from latest snapshot event" in restored["warnings"][0]
+
+
+@pytest.mark.req("NFR-003")
+def test_tampered_event_log_is_rejected(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """Replay rejects an event whose hash chain has been altered."""
+    monkeypatch.setenv("SDLC_DOCS_ROOT", str(tmp_path))
+    record_event(
+        "STORY-1",
+        event_type="agent_result",
+        actor="requirements-analyst",
+        payload={"status": "DONE"},
+    )
+    path = event_path("STORY-1")
+    path.write_text(
+        path.read_text(encoding="utf-8").replace(
+            '"actor": "requirements-analyst"',
+            '"actor": "tampered"',
+        ),
+        encoding="utf-8",
+    )
+
+    with pytest.raises(ValueError, match="Event hash mismatch"):
+        replay_session("STORY-1")
+
+
+@pytest.mark.req("NFR-003")
+def test_cli_records_snapshots_replays_and_restores_session(
+    tmp_path: Path,
+) -> None:
+    """The session manager CLI produces a complete resumable context."""
+    story_directory = tmp_path / "STORY-1"
+    story_directory.mkdir()
+    (story_directory / "checkpoint.json").write_text(
+        json.dumps({
+            "story": "STORY-1",
+            "phases": {"requirements": {"status": "in_progress"}},
+            "tasks": {},
+        }),
+        encoding="utf-8",
+    )
+    environment = os.environ.copy()
+    environment["SDLC_DOCS_ROOT"] = str(tmp_path)
+
+    def run(*arguments: str) -> dict[str, object]:
+        completed = subprocess.run(
+            [sys.executable, "scripts/session_manager.py", *arguments],
+            check=True,
+            capture_output=True,
+            text=True,
+            env=environment,
+        )
+        parsed = json.loads(completed.stdout)
+        assert isinstance(parsed, dict)
+        return parsed
+
+    recorded = run(
+        "record",
+        "STORY-1",
+        "--event-type",
+        "prompt_received",
+        "--actor",
+        "human",
+        "--payload-json",
+        json.dumps({"prompt": "password=secret123"}),
+        "--phase",
+        "requirements",
+    )
+    snapshotted = run(
+        "snapshot",
+        "STORY-1",
+        "--state-json",
+        json.dumps({
+            "current_phase": "requirements",
+            "phase_status": "in_progress",
+            "current_task": "T-001",
+            "pending_human": "Approve",
+            "last_completed_step": "requirements drafted",
+            "resume": {"next_action": "Wait for approval"},
+        }),
+    )
+    replayed = run("replay", "STORY-1")
+    restored = run("restore", "STORY-1")
+
+    assert recorded["decision"] == "RECORDED"
+    assert snapshotted["decision"] == "SNAPSHOT"
+    assert replayed["event_count"] == 2
+    assert restored["decision"] == "RESTORE"
+    assert restored["event_count"] == 2
+    assert restored["snapshot"]["current_task"] == "T-001"
+    assert "secret123" not in json.dumps(restored)
