@@ -40,15 +40,27 @@ Run it from the repository root so `docs/` and `README.md` resolve to the reposi
 
 ## How it fits together
 - **Agents** (`.github/agents/`): 2 orchestrators + 8 phase workers + 1 session manager. Orchestrators can call only the agents listed in their `agents:` field. Agents return a `RESULT` block; they cannot talk to you, so orchestrators relay questions.
-- **Session manager**: `session-manager` fingerprints the source and stores `docs/stories/<ID>/session.json`. It stops unchanged duplicate file-source requests; Jira/Confluence requests are fetched directly so the requirements agent can compare current source with existing requirements.
+- **Session manager**: `session-manager` fingerprints source/output state and records append-only, integrity-protected session evidence in `docs/stories/<ID>/session-events.jsonl`. It writes resumable state to `session-state.json`, supports chronological replay, and restores safe context from snapshots plus `checkpoint.json`. It does not replay commits, pushes, or PR creation automatically. Jira/Confluence identifiers are always fetched for current content.
 - **Copilot instructions**: `.github/copilot-instructions.md` contains repository-wide behavior for GitHub Copilot.
 - **Agent instructions**: `.github/agents/*.agent.md` contains each custom agent's workflow, input/output contract and phase rules.
 - **Path instructions**: `.github/instructions/*.instructions.md` applies docs, Python and test rules by file type.
 - **Prompts** (`.github/prompts/`): `/1-start-planning`, `/2-start-delivery`, `/pipeline-status`.
 - **Skills** (`.github/skills/`): `checkpoint-protocol` (state + iteration limits), `sdlc-templates` (all document templates).
 - **Hooks** (`.github/hooks/`): `SessionStart` shows pipeline state; `PreToolUse` blocks force-push / push to main / `.env` edits and blocks writing `src/` or `tests/` before planning is approved; `PostToolUse` syntax-checks edited Python and scans for secrets.
-- **Scripts** (`scripts/`): `checkpoint.py`, `extract_story.py`, `fetch_jira_story.py`, `check_doc_quality.py`.
+- **Scripts** (`scripts/`): `checkpoint.py`, `session_manager.py`, `extract_story.py`, `fetch_jira_story.py`, `check_doc_quality.py`.
 - **Controls**: human gate after every phase; iteration limits (requirements 3, architecture/design review/planning 2, implementation/review/verify 3); each agent reads only the inputs it needs.
 
+## Session evidence and restore
+
+Use the session manager to append evidence, save resumable state, replay the event stream, or restore safe context:
+
+```text
+python scripts/session_manager.py record STORY-ID --event-type prompt_received --actor human --payload-json '{"prompt":"..."}'
+python scripts/session_manager.py snapshot STORY-ID --state-json '{"current_phase":"requirements","phase_status":"in_progress","current_task":"T-001","pending_human":null,"last_completed_step":"...","resume":{"next_action":"..."}}'
+python scripts/session_manager.py replay STORY-ID
+python scripts/session_manager.py restore STORY-ID
+```
+
+`restore` only returns context and warnings. It never commits, pushes, creates a PR, or executes other irreversible actions.
 ## Tuning
 Edit the `description`/`tools`/`handoffs` in the `.agent.md` files; add `model:` to pin a model per agent. Tool names that your VS Code version doesn't know are ignored, so if a worker lacks a capability, open the Chat tools picker and enable it. Limits live in `scripts/checkpoint.py` (`DEFAULT_LIMITS`).

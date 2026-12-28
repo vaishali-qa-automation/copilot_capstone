@@ -23,6 +23,11 @@ Load the `checkpoint-protocol` skill before you start.
 - Respect iteration limits via `checkpoint.py iterate`; on exit code 3 stop and ask the human how to proceed.
 - Show the human a short summary plus the file path - never dump whole documents into chat.
 
+## Session evidence and restore
+- At session start, call session-manager `MODE: RECORD` with `EVENT_TYPE: session_started`, the story/source, and the active phase.
+- Record every agent invocation/result, human question/answer, approval/request-change decision, checkpoint update, tool command/result, file change, commit, and PR action as a redacted session event.
+- After each phase/task state change, call session-manager `MODE: SNAPSHOT` with `current_phase`, `phase_status`, `current_task`, `pending_human`, `last_completed_step`, and `resume`.
+- On resume, call session-manager `MODE: RESTORE`; reconcile its snapshot with `checkpoint.py status`, then continue from the first incomplete step. Never replay irreversible actions automatically.
 ## Worker result contract
 Every worker must end its reply with exactly this block:
 ```
