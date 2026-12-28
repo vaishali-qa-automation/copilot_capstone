@@ -1,7 +1,7 @@
 {
   "story": "EPMCDMETST-80773",
   "created": "2026-12-24T16:58:36+00:00",
-  "updated": "2026-12-28T08:50:52+00:00",
+  "updated": "2026-12-28T09:11:24+00:00",
   "phases": {
     "requirements": {
       "status": "approved",
@@ -44,8 +44,8 @@
         "docs/stories/EPMCDMETST-80773/impl-plan.md"
       ],
       "note": "",
-      "updated": "2026-12-28T06:51:55+00:00",
-      "approved_at": "2026-12-28T06:51:55+00:00"
+      "updated": "2026-12-28T09:11:24+00:00",
+      "approved_at": "2026-12-28T09:11:24+00:00"
     },
     "implementation": {
       "status": "awaiting_approval",
