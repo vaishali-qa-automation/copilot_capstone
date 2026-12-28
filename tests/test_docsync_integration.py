@@ -1,11 +1,14 @@
 """End-to-end coverage for the ``python -m docsync`` command."""
 
 import os
+import stat
 import subprocess
 import sys
 from pathlib import Path
 
 import pytest
+
+from docsync.secrets import SecretDetectedError, ensure_safe_text
 
 PROJECT_ROOT = Path(__file__).resolve().parents[1]
 SOURCE_DIRECTORY = PROJECT_ROOT / "src"
@@ -31,6 +34,20 @@ def run_docsync(repository: Path) -> subprocess.CompletedProcess[str]:
 def write_readme(repository: Path, contents: bytes) -> None:
     """Write fixture README bytes."""
     (repository / "README.md").write_bytes(contents)
+
+
+def secret_hit_count(text: str) -> int:
+    """Count secret-like matches using the production detector."""
+    try:
+        ensure_safe_text(text)
+    except SecretDetectedError:
+        return 1
+    return 0
+
+
+def assert_no_secret_hits(*texts: str) -> None:
+    """Assert that command output and README text contain no secret-like values."""
+    assert [secret_hit_count(text) for text in texts] == [0] * len(texts)
 
 
 @pytest.mark.integration
@@ -68,6 +85,11 @@ def test_normal_generation_from_temporary_repository(tmp_path: Path) -> None:
         f"{END_MARKER}\n"
         "suffix\n"
     ).encode()
+    assert_no_secret_hits(
+        result.stdout,
+        result.stderr,
+        (tmp_path / "README.md").read_text(encoding="utf-8"),
+    )
 
 
 @pytest.mark.integration
@@ -86,7 +108,7 @@ def test_empty_docs_exact_output_and_unchanged_readme(tmp_path: Path) -> None:
 
     result = run_docsync(tmp_path)
 
-    assert result.returncode == 1
+    assert result.returncode == 0
     assert result.stdout == "Not Found: no Markdown files found in docs/\n"
     assert result.stderr == ""
     assert (tmp_path / "README.md").read_bytes() == original
@@ -94,9 +116,22 @@ def test_empty_docs_exact_output_and_unchanged_readme(tmp_path: Path) -> None:
 
 @pytest.mark.integration
 @pytest.mark.req("FR-007")
-def test_unreadable_source_exact_output_and_unchanged_readme(
-    tmp_path: Path,
-) -> None:
+def test_missing_docs_exact_output_and_unchanged_readme(tmp_path: Path) -> None:
+    """Report exact Not Found output without reading README when docs is missing."""
+    readme = tmp_path / "README.md"
+    readme.mkdir()
+
+    result = run_docsync(tmp_path)
+
+    assert result.returncode == 0
+    assert result.stdout == "Not Found: no Markdown files found in docs/\n"
+    assert result.stderr == ""
+    assert readme.is_dir()
+
+
+@pytest.mark.integration
+@pytest.mark.req("FR-007")
+def test_unreadable_source_exact_output_and_unchanged_readme(tmp_path: Path) -> None:
     """Report exact source failure when a source cannot be decoded."""
     docs = tmp_path / "docs"
     docs.mkdir()
@@ -113,8 +148,8 @@ def test_unreadable_source_exact_output_and_unchanged_readme(
     result = run_docsync(tmp_path)
 
     assert result.returncode == 1
-    assert result.stdout == "Not Found: source file unavailable\n"
-    assert result.stderr == ""
+    assert result.stdout == ""
+    assert result.stderr == "Error: source file unavailable\n"
     assert (tmp_path / "README.md").read_bytes() == original
 
 
@@ -129,9 +164,65 @@ def test_missing_readme_does_not_create_file(tmp_path: Path) -> None:
     result = run_docsync(tmp_path)
 
     assert result.returncode == 1
-    assert result.stdout == "Not Found: README.md not found\n"
-    assert result.stderr == ""
+    assert result.stdout == ""
+    assert result.stderr == "Error: README.md not found\n"
     assert not (tmp_path / "README.md").exists()
+
+
+@pytest.mark.integration
+@pytest.mark.req("FR-007")
+def test_unreadable_readme_preserves_filesystem(tmp_path: Path) -> None:
+    """Report exact README failure without replacing an unreadable README path."""
+    docs = tmp_path / "docs"
+    docs.mkdir()
+    (docs / "a.md").write_text("# Alpha\n", encoding="utf-8")
+    readme = tmp_path / "README.md"
+    readme.mkdir()
+
+    result = run_docsync(tmp_path)
+
+    assert result.returncode == 1
+    assert result.stdout == ""
+    assert result.stderr == "Error: README.md unavailable\n"
+    assert readme.is_dir()
+
+
+@pytest.mark.integration
+@pytest.mark.req("FR-007")
+def test_readme_write_failure_preserves_original(tmp_path: Path) -> None:
+    """Report exact README failure and preserve bytes when replacement fails."""
+    docs = tmp_path / "docs"
+    docs.mkdir()
+    (docs / "a.md").write_text("# Alpha\n", encoding="utf-8")
+    original = (
+        "prefix\n"
+        f"{START_MARKER}\n"
+        "old\n"
+        f"{END_MARKER}\n"
+        "suffix\n"
+    ).encode()
+    write_readme(tmp_path, original)
+    readme = tmp_path / "README.md"
+
+    if os.name == "nt":
+        readme.chmod(stat.S_IREAD)
+        permission_mode = stat.S_IREAD
+    else:
+        tmp_path.chmod(stat.S_IRUSR | stat.S_IXUSR)
+        permission_mode = stat.S_IRWXU
+
+    try:
+        result = run_docsync(tmp_path)
+    finally:
+        if os.name == "nt":
+            readme.chmod(stat.S_IREAD | stat.S_IWRITE)
+        else:
+            tmp_path.chmod(permission_mode)
+
+    assert result.returncode == 1
+    assert result.stdout == ""
+    assert result.stderr == "Error: README.md unavailable\n"
+    assert readme.read_bytes() == original
 
 
 @pytest.mark.integration
@@ -158,7 +249,7 @@ def test_missing_readme_does_not_create_file(tmp_path: Path) -> None:
         ),
     ],
 )
-def test_missing_or_duplicate_markers_leave_readme_unchanged(
+def test_invalid_markers_leave_readme_unchanged(
     tmp_path: Path,
     original: str,
 ) -> None:
@@ -172,8 +263,11 @@ def test_missing_or_duplicate_markers_leave_readme_unchanged(
     result = run_docsync(tmp_path)
 
     assert result.returncode == 1
-    assert result.stdout == "Error: invalid README markers\n"
-    assert result.stderr == ""
+    assert result.stdout == ""
+    assert result.stderr == (
+        "Error: README.md must contain exactly one start marker and one end "
+        "marker in the correct order\n"
+    )
     assert (tmp_path / "README.md").read_bytes() == original_bytes
 
 
@@ -203,34 +297,40 @@ def test_repeated_execution_is_byte_for_byte_idempotent(tmp_path: Path) -> None:
     assert second.returncode == 0
     assert first.stdout == "- [Alpha](docs/a.md)\n"
     assert second.stdout == first.stdout
+    assert first.stderr == ""
+    assert second.stderr == ""
     assert (tmp_path / "README.md").read_bytes() == first_readme
 
 
 @pytest.mark.integration
 @pytest.mark.req("FR-007")
-def test_secret_like_source_content_is_not_emitted(tmp_path: Path) -> None:
-    """Never emit secret-like source content."""
+def test_secret_fixture_is_rejected_without_output_or_readme_change(
+    tmp_path: Path,
+) -> None:
+    """Reject a secret fixture without emitting it or modifying README."""
     docs = tmp_path / "docs"
     docs.mkdir()
-    secret = "ghp_0123456789abcdefghijklmnopqrstuvwxyz"
-    (docs / "a.md").write_text(
-        f"# Safe Heading\n\n{secret}\n",
-        encoding="utf-8",
-    )
-    write_readme(
-        tmp_path,
-        (
-            "prefix\n"
-            f"{START_MARKER}\n"
-            "old\n"
-            f"{END_MARKER}\n"
-            "suffix\n"
-        ).encode(),
-    )
+    secret = "test-token"
+    (docs / "a.md").write_text(f"# {secret}\n", encoding="utf-8")
+    original = (
+        "prefix\n"
+        f"{START_MARKER}\n"
+        "old\n"
+        f"{END_MARKER}\n"
+        "suffix\n"
+    ).encode()
+    write_readme(tmp_path, original)
 
     result = run_docsync(tmp_path)
 
-    assert result.returncode == 0
-    assert result.stdout == "- [Safe Heading](docs/a.md)\n"
+    assert result.returncode == 1
+    assert result.stdout == ""
+    assert result.stderr == "Error: secret-like value detected\n"
     assert secret not in result.stdout
-    assert secret not in (tmp_path / "README.md").read_text(encoding="utf-8")
+    assert secret not in result.stderr
+    assert (tmp_path / "README.md").read_bytes() == original
+    assert_no_secret_hits(
+        result.stdout,
+        result.stderr,
+        (tmp_path / "README.md").read_text(encoding="utf-8"),
+    )
