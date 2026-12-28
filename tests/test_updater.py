@@ -3,6 +3,7 @@ from pathlib import Path
 
 import pytest
 
+from docsync.secrets import SecretDetectedError
 from docsync.updater import (
     InvalidMarkersError,
     ReadmeUnavailableError,
@@ -105,3 +106,35 @@ def test_atomic_replace_cleans_temporary_file(
 
     assert readme.read_bytes() == original
     assert sorted(path.name for path in tmp_path.iterdir()) == ["README.md"]
+
+
+@pytest.mark.req("NFR-001")
+def test_secret_like_generated_readme_raises_typed_secret_error(
+    tmp_path: Path,
+) -> None:
+    """The complete generated README is rejected before any write."""
+    readme = tmp_path / "README.md"
+    original = b"<!-- docsync:start -->\nold\n<!-- docsync:end -->"
+    readme.write_bytes(original)
+
+    with pytest.raises(SecretDetectedError, match="secret-like value detected"):
+        update_readme(readme, "password = hunter2")
+
+    assert readme.read_bytes() == original
+
+
+@pytest.mark.req("FR-006")
+def test_second_update_is_byte_for_byte_identical(tmp_path: Path) -> None:
+    """A repeated unchanged update does not alter README bytes."""
+    readme = tmp_path / "README.md"
+    readme.write_bytes(
+        b"\xffprefix\r\n<!-- docsync:start -->\r\nold\r\n"
+        b"<!-- docsync:end -->\r\nsuffix\x00"
+    )
+    rendered_index = "- [Guide](docs/guide.md)"
+
+    update_readme(readme, rendered_index)
+    first = readme.read_bytes()
+    update_readme(readme, rendered_index)
+
+    assert readme.read_bytes() == first

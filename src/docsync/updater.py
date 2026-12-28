@@ -4,6 +4,8 @@ import os
 import tempfile
 from pathlib import Path
 
+from .secrets import ensure_safe_text
+
 _START_MARKER = b"<!-- docsync:start -->"
 _END_MARKER = b"<!-- docsync:end -->"
 
@@ -91,4 +93,5 @@ def update_readme(readme_path: Path, rendered_index: str) -> None:
     """Validate markers and atomically replace the README section."""
     readme_bytes = _read_readme(readme_path)
     replacement = _build_replacement(readme_bytes, rendered_index)
+    ensure_safe_text(replacement.decode("utf-8", errors="surrogateescape"))
     _atomic_replace(readme_path, replacement)
