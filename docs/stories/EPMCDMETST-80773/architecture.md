@@ -63,7 +63,7 @@ sequenceDiagram
   F-->>D: entries or unavailable
   D-->>C: sorted docs/<name> paths
   alt no Markdown paths
-    C-->>U: stdout "Not Found"\n, exit 0
+    C-->>U: stdout "Not Found: no Markdown files found in docs/"\n, exit 0
   else Markdown paths found
     loop each path
       C->>H: extract label(path)
@@ -115,7 +115,7 @@ The generated index is a newline-separated sequence of bullets:
 - Labels are the plain text of the first ATX or Setext H1 outside fenced code; if none exists, the label is the filename including its extension.
 - Markdown link text and destination characters are escaped so labels or filenames cannot alter link syntax.
 - The README replacement is exactly one newline, the rendered index, and one newline between the start marker and end marker. The start marker, end marker, and every README byte outside that region remain unchanged.
-- `Not Found` behavior: when `docs/` is missing or contains no case-insensitive `.md` direct-child files, stdout is exactly `Not Found\n`, stderr is empty, README is not read or modified, and the process exits 0.
+- `Not Found` behavior: when `docs/` is missing or contains no case-insensitive `.md` direct-child files, stdout is exactly `Not Found: no Markdown files found in docs/\n`, stderr is empty, README is not read or modified, and the process exits 0.
 - Normal success writes the rendered index to stdout with a final newline and exits 0.
 - Invalid markers and README read/write failures write only the specified fixed error to stderr and exit 1; README remains unchanged.
 - Secret-like heading labels, complete index text, or complete generated README: stdout is empty, stderr is exactly `Error: secret-like value detected\n`, exit 1, and README is unchanged. The command fails closed rather than redacting or emitting the matched value.
@@ -128,7 +128,7 @@ The generated index is a newline-separated sequence of bullets:
 | Missing or unreadable README | `read_bytes()` raises `FileNotFoundError`/`OSError`, or the atomic write fails | Emit a fixed error to stderr, exit 1, and leave README unchanged; do not create README | FR-005, NFR-002 |
 | README cannot be written | Same-directory temporary file creation/write/fsync/replace fails | Emit a fixed error to stderr, exit 1, remove the temporary file, and leave the original README unchanged | FR-005 |
 | Invalid marker pair | Marker counts are not exactly one each, or start is not before end | Emit exactly `Error: README.md must contain exactly one start marker and one end marker in the correct order` to stderr, exit 1, and leave README unchanged | FR-004 |
-| Empty or missing `docs/` | Discovery yields no direct-child `.md` file or the directory cannot be listed | Emit exactly `Not Found` to stdout, emit no stderr, leave README unchanged, and exit 0 | FR-001, FR-003 |
+| Empty or missing `docs/` | Discovery yields no direct-child `.md` file or the directory cannot be listed | Emit exactly `Not Found: no Markdown files found in docs/` to stdout with a final newline, emit no stderr, leave README unchanged, and exit 0 | FR-001, FR-003 |
 | Missing field | No external record fields are consumed; a source file with no H1 is not an error | Use the filename including extension as the label | FR-002 |
 | Source file unreadable | Source read raises `OSError` or decoding error | Fail safely with a fixed error to stderr, exit 1, and leave README unchanged | FR-002, FR-005 |
 | Secret-like value detected | Heading-label, complete-index, or complete-generated-README secret detector finds a credential, token, key, password, or test fixture canary | Emit only `Error: secret-like value detected` to stderr, exit 1, leave stdout empty and README unchanged; do not redact or echo the matched value | NFR-001 |
@@ -191,3 +191,4 @@ The test suite runs with `python -m pytest`.
 |---|---|---|---|
 | 1 | 2026-12-28 | Initial architecture draft for EPMCDMETST-80773. | Initial draft |
 | 2 | 2026-12-28 | Define NFR-001 secret handling policy. Add secret scans for stdout, stderr, and the generated README. confirm BLOCKER F-001. | F-001 |
+| 3 | 2026-12-28 | Reconcile the architecture with the latest requirements by specifying the exact empty/missing docs stdout text. | Requirements reconciliation |
