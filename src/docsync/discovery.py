@@ -15,7 +15,7 @@ def discover_markdown_files(repository_root: Path) -> list[str]:
     paths: list[str] = []
     for entry in entries:
         if (
-            entry.name.endswith(".md")
+            entry.name.lower().endswith(".md")
             and not entry.is_symlink()
             and entry.is_file()
         ):

@@ -7,7 +7,7 @@ from docsync.discovery import discover_markdown_files
 
 @pytest.mark.req("FR-001")
 def test_discovers_only_direct_markdown_files_in_alphabetical_order(tmp_path: Path) -> None:
-    """Discovery returns only direct, case-sensitive Markdown files in sorted order."""
+    """Discovery returns only direct, case-insensitive Markdown files in sorted order."""
     docs = tmp_path / "docs"
     docs.mkdir()
     (docs / "zeta.md").write_text("# Zeta", encoding="utf-8")
@@ -23,8 +23,24 @@ def test_discovers_only_direct_markdown_files_in_alphabetical_order(tmp_path: Pa
 
     result = discover_markdown_files(tmp_path)
 
-    assert result == ["docs/Alpha.md", "docs/zeta.md"]
+    assert result == ["docs/Alpha.md", "docs/beta.MD", "docs/zeta.md"]
     assert readme.read_bytes() == b"unchanged"
+
+
+@pytest.mark.req("FR-001")
+def test_rejects_symlinked_markdown_file(tmp_path: Path) -> None:
+    """Discovery excludes symlinked Markdown files when symlinks are supported."""
+    docs = tmp_path / "docs"
+    docs.mkdir()
+    target = tmp_path / "target.md"
+    target.write_text("# Target", encoding="utf-8")
+    symlink = docs / "linked.md"
+    try:
+        symlink.symlink_to(target)
+    except (NotImplementedError, OSError) as error:
+        pytest.skip(f"symlinks are not supported: {error}")
+
+    assert discover_markdown_files(tmp_path) == []
 
 
 @pytest.mark.req("FR-001")
