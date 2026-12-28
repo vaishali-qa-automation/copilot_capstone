@@ -1,0 +1,144 @@
+{
+  "story": "EPMCDMETST-80773",
+  "created": "2026-12-24T16:58:36+00:00",
+  "updated": "2026-12-28T11:08:07+00:00",
+  "phases": {
+    "requirements": {
+      "status": "approved",
+      "iterations": 0,
+      "limit": 3,
+      "outputs": [
+        "docs/stories/EPMCDMETST-80773/requirements.md"
+      ],
+      "note": "",
+      "updated": "2026-12-28T07:19:09+00:00",
+      "approved_at": "2026-12-28T07:19:09+00:00"
+    },
+    "architecture": {
+      "status": "approved",
+      "iterations": 0,
+      "limit": 2,
+      "outputs": [
+        "docs/stories/EPMCDMETST-80773/architecture.md"
+      ],
+      "note": "Human explicitly approved reconciled architecture",
+      "updated": "2026-12-28T07:33:40+00:00",
+      "approved_at": "2026-12-28T07:33:40+00:00"
+    },
+    "design_review": {
+      "status": "approved",
+      "iterations": 1,
+      "limit": 2,
+      "outputs": [
+        "docs/stories/EPMCDMETST-80773/design-review.md"
+      ],
+      "note": "Human explicitly approved reconciled design review",
+      "updated": "2026-12-28T08:50:52+00:00",
+      "approved_at": "2026-12-28T08:50:52+00:00"
+    },
+    "planning": {
+      "status": "approved",
+      "iterations": 0,
+      "limit": 2,
+      "outputs": [
+        "docs/stories/EPMCDMETST-80773/impl-plan.md"
+      ],
+      "note": "",
+      "updated": "2026-12-28T09:11:24+00:00",
+      "approved_at": "2026-12-28T09:11:24+00:00"
+    },
+    "implementation": {
+      "status": "approved",
+      "iterations": 0,
+      "limit": 3,
+      "outputs": [
+        "docs/stories/EPMCDMETST-80773/impl-plan.md",
+        "tests/test_docsync_integration.py"
+      ],
+      "note": "Human explicitly approved implementation; task sequence resumed",
+      "updated": "2026-12-28T10:30:32+00:00",
+      "approved_at": "2026-12-28T10:30:32+00:00"
+    },
+    "review": {
+      "status": "approved",
+      "iterations": 1,
+      "limit": 3,
+      "outputs": [],
+      "note": "",
+      "updated": "2026-12-28T10:47:27+00:00",
+      "approved_at": "2026-12-28T10:47:27+00:00"
+    },
+    "verify": {
+      "status": "approved",
+      "iterations": 0,
+      "limit": 3,
+      "outputs": [
+        "docs/stories/EPMCDMETST-80773/verification-report.md"
+      ],
+      "note": "Human explicitly approved verification",
+      "updated": "2026-12-28T10:54:57+00:00",
+      "approved_at": "2026-12-28T10:54:57+00:00"
+    },
+    "pr": {
+      "status": "approved",
+      "iterations": 0,
+      "limit": 2,
+      "outputs": [
+        "docs/stories/EPMCDMETST-80773/pr-description.md"
+      ],
+      "note": "https://github.com/vaishali-qa-automation/copilot_capstone/pull/4",
+      "updated": "2026-12-28T11:08:07+00:00",
+      "approved_at": "2026-12-28T11:08:07+00:00"
+    }
+  },
+  "tasks": {
+    "requirements": {
+      "status": "pending",
+      "updated": "2026-12-24T16:59:23+00:00"
+    },
+    "architecture": {
+      "status": "pending",
+      "updated": "2026-12-24T16:59:23+00:00"
+    },
+    "design_review": {
+      "status": "pending",
+      "updated": "2026-12-24T16:59:23+00:00"
+    },
+    "planning": {
+      "status": "pending",
+      "updated": "2026-12-24T16:59:24+00:00"
+    },
+    "T-001": {
+      "status": "done",
+      "updated": "2026-12-28T09:23:59+00:00"
+    },
+    "T-003": {
+      "status": "done",
+      "updated": "2026-12-28T09:40:16+00:00"
+    },
+    "T-004": {
+      "status": "done",
+      "updated": "2026-12-28T09:46:44+00:00"
+    },
+    "T-005": {
+      "status": "done",
+      "updated": "2026-12-28T09:54:48+00:00"
+    },
+    "T-006": {
+      "status": "done",
+      "updated": "2026-12-28T10:01:56+00:00"
+    },
+    "T-007": {
+      "status": "done",
+      "updated": "2026-12-28T10:09:18+00:00"
+    },
+    "T-008": {
+      "status": "done",
+      "updated": "2026-12-28T10:18:41+00:00"
+    },
+    "T-009": {
+      "status": "done",
+      "updated": "2026-12-28T10:29:15+00:00"
+    }
+  }
+}

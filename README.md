@@ -21,6 +21,18 @@ Open this folder in VS Code (GitHub Copilot Chat, agent mode). Two orchestrators
 3. When phase 4 is approved use the **Start Delivery** handoff button (or `/2-start-delivery`) to run **delivery-orchestrator**: implement task by task (approve each), review, verify, then draft and open the PR (two confirmations before pushing).
 4. `/pipeline-status` shows where every story stands. Both orchestrators resume from `checkpoint.json`.
 
+## Generate the local documentation index
+
+From the repository root, run:
+
+```sh
+python -m docsync
+```
+
+This local-only command discovers direct `.md` files in `docs/`, uses each file's first H1 as its label, and replaces the index between the `<!-- docsync:start -->` and `<!-- docsync:end -->` markers in `README.md`. It requires no network access or credentials.
+
+Run it from the repository root so `docs/` and `README.md` resolve to the repository-local files. For empty or missing docs, it prints exactly `Not Found: no Markdown files found in docs/` to stdout, leaves README unchanged, and exits 0. For invalid markers and a missing or unreadable README, it fails safely with a fixed stderr error and exit 1, leaving README unchanged. Secret-like values cause the fixed `Error: secret-like value detected` stderr message, exit 1, and no README change.
+
 ## No Jira access? Fallbacks
 - Word/markdown: pass the file path; `scripts/extract_story.py` converts `.docx` to stdout (stdlib only).
 - Jira REST: `export JIRA_URL=... JIRA_PAT=...` then `python scripts/fetch_jira_story.py KEY-123` to print current story text.

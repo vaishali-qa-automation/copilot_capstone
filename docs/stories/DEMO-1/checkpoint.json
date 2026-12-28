@@ -1,0 +1,129 @@
+{
+  "story": "DEMO-1",
+  "created": "2026-12-17T11:43:41+00:00",
+  "updated": "2026-12-18T10:20:34+00:00",
+  "phases": {
+    "requirements": {
+      "status": "approved",
+      "iterations": 1,
+      "limit": 3,
+      "outputs": [
+        "docs/stories/DEMO-1/requirements.md"
+      ],
+      "note": "Jira access failed: Jira returned HTTP 403 for EPMCDMETST-80773: Forbidden",
+      "updated": "2026-12-18T06:08:36+00:00",
+      "approved_at": "2026-12-18T06:08:36+00:00"
+    },
+    "architecture": {
+      "status": "approved",
+      "iterations": 0,
+      "limit": 2,
+      "outputs": [
+        "docs/stories/DEMO-1/architecture.md"
+      ],
+      "note": "",
+      "updated": "2026-12-18T06:16:18+00:00",
+      "approved_at": "2026-12-18T06:16:18+00:00"
+    },
+    "design_review": {
+      "status": "approved",
+      "iterations": 0,
+      "limit": 2,
+      "outputs": [
+        "docs/stories/DEMO-1/design-review.md"
+      ],
+      "note": "",
+      "updated": "2026-12-18T06:21:47+00:00",
+      "approved_at": "2026-12-18T06:21:47+00:00"
+    },
+    "planning": {
+      "status": "approved",
+      "iterations": 0,
+      "limit": 2,
+      "outputs": [
+        "docs/stories/DEMO-1/impl-plan.md"
+      ],
+      "note": "",
+      "updated": "2026-12-18T06:38:55+00:00",
+      "approved_at": "2026-12-18T06:38:55+00:00"
+    },
+    "implementation": {
+      "status": "approved",
+      "iterations": 0,
+      "limit": 3,
+      "outputs": [
+        "docs/stories/DEMO-1/impl-plan.md"
+      ],
+      "note": "",
+      "updated": "2026-12-18T08:16:36+00:00",
+      "approved_at": "2026-12-18T08:16:36+00:00"
+    },
+    "review": {
+      "status": "approved",
+      "iterations": 0,
+      "limit": 3,
+      "outputs": [
+        "docs/stories/DEMO-1/code-review.md"
+      ],
+      "note": "",
+      "updated": "2026-12-18T09:13:54+00:00",
+      "approved_at": "2026-12-18T09:13:54+00:00"
+    },
+    "verify": {
+      "status": "approved",
+      "iterations": 0,
+      "limit": 3,
+      "outputs": [
+        "docs/stories/DEMO-1/verification-report.md"
+      ],
+      "note": "",
+      "updated": "2026-12-18T09:37:28+00:00",
+      "approved_at": "2026-12-18T09:37:28+00:00"
+    },
+    "pr": {
+      "status": "approved",
+      "iterations": 0,
+      "limit": 2,
+      "outputs": [
+        "docs/stories/DEMO-1/pr-description.md"
+      ],
+      "note": "https://github.com/vaishali-qa-automation/copilot_capstone/pull/1",
+      "updated": "2026-12-18T10:20:34+00:00",
+      "approved_at": "2026-12-18T10:20:34+00:00"
+    }
+  },
+  "tasks": {
+    "T-001": {
+      "status": "done",
+      "updated": "2026-12-18T06:50:12+00:00"
+    },
+    "T-002": {
+      "status": "done",
+      "updated": "2026-12-18T07:04:27+00:00"
+    },
+    "T-003": {
+      "status": "done",
+      "updated": "2026-12-18T07:52:00+00:00"
+    },
+    "T-004": {
+      "status": "done",
+      "updated": "2026-12-18T07:55:04+00:00"
+    },
+    "T-005": {
+      "status": "done",
+      "updated": "2026-12-18T08:00:13+00:00"
+    },
+    "T-006": {
+      "status": "done",
+      "updated": "2026-12-18T08:05:48+00:00"
+    },
+    "T-007": {
+      "status": "done",
+      "updated": "2026-12-18T08:11:06+00:00"
+    },
+    "T-008": {
+      "status": "done",
+      "updated": "2026-12-18T08:15:15+00:00"
+    }
+  }
+}
