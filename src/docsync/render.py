@@ -2,6 +2,8 @@
 
 from collections.abc import Iterable
 
+from docsync.secrets import ensure_safe_text
+
 _MARKDOWN_LINK_ESCAPES = str.maketrans(
     {
         "\\": "\\\\",
@@ -26,4 +28,6 @@ def render_markdown_index(entries: Iterable[tuple[str, str]]) -> str:
         f"- [{_escape_link_text(label)}]({_escape_link_text(path)})"
         for path, label in sorted(entries, key=lambda entry: entry[0])
     ]
-    return "\n".join(lines)
+    index = "\n".join(lines)
+    ensure_safe_text(index)
+    return index
