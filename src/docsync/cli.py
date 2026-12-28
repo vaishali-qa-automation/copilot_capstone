@@ -1,10 +1,12 @@
 """Minimal command-line entry point for docsync."""
 
+import sys
 from pathlib import Path
 
 from .discovery import discover_markdown_files
 from .headings import SourceUnavailableError, extract_label
 from .render import render_markdown_index
+from .secrets import SecretDetectedError
 from .updater import (
     InvalidMarkersError,
     ReadmeNotFoundError,
@@ -13,9 +15,9 @@ from .updater import (
 )
 
 
-def _report(message: str) -> None:
+def _report(message: str, *, error: bool = False) -> None:
     """Write a fixed user-facing message."""
-    print(message)
+    print(message, file=sys.stderr if error else sys.stdout)
 
 
 def main() -> int:
@@ -25,28 +27,42 @@ def main() -> int:
 
     if not paths:
         _report("Not Found: no Markdown files found in docs/")
-        return 1
+        return 0
 
     entries: list[tuple[str, str]] = []
     try:
         for path in paths:
             entries.append((path, extract_label(repository_root / path)))
     except SourceUnavailableError:
-        _report("Not Found: source file unavailable")
+        _report("Error: source file unavailable", error=True)
+        return 1
+    except SecretDetectedError:
+        _report("Error: secret-like value detected", error=True)
         return 1
 
-    rendered_index = render_markdown_index(entries)
+    try:
+        rendered_index = render_markdown_index(entries)
+    except SecretDetectedError:
+        _report("Error: secret-like value detected", error=True)
+        return 1
 
     try:
         update_readme(repository_root / "README.md", rendered_index)
     except ReadmeNotFoundError:
-        _report("Not Found: README.md not found")
+        _report("Error: README.md not found", error=True)
         return 1
     except InvalidMarkersError:
-        _report("Error: invalid README markers")
+        _report(
+            "Error: README.md must contain exactly one start marker and one "
+            "end marker in the correct order",
+            error=True,
+        )
         return 1
     except ReadmeUnavailableError:
-        _report("Error: README.md unavailable")
+        _report("Error: README.md unavailable", error=True)
+        return 1
+    except SecretDetectedError:
+        _report("Error: secret-like value detected", error=True)
         return 1
 
     _report(rendered_index)
