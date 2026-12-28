@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Fetch a Jira issue via REST and write docs/stories/<KEY>/input/story.md (stdlib only).
+"""Fetch a Jira issue via REST and write the story text to stdout (stdlib only).
 Fallback for when the Atlassian MCP server is unavailable.
 
   export JIRA_URL=https://your-jira.example.com
@@ -15,7 +15,6 @@ import ssl
 import sys
 import urllib.error
 import urllib.request
-from pathlib import Path
 
 
 def main():
@@ -37,7 +36,7 @@ def main():
             issue = json.load(r)
     except urllib.error.HTTPError as e:
         sys.exit(f"Jira returned HTTP {e.code} for {key}: {e.reason}")
-    except Exception as e:  # network, SSL, DNS
+    except (urllib.error.URLError, TimeoutError, OSError, json.JSONDecodeError) as e:
         sys.exit(f"Could not reach Jira: {e}")
 
     f = issue.get("fields", {})
@@ -61,10 +60,7 @@ def main():
         lines += ["## Comments", ""]
         for c in comments:
             lines += [f"**{c.get('author', {}).get('displayName', 'unknown')}** ({c.get('created', '')[:10]}):", c.get("body", ""), ""]
-    dest = Path("docs/stories") / key / "input" / "story.md"
-    dest.parent.mkdir(parents=True, exist_ok=True)
-    dest.write_text("\n".join(lines), encoding="utf-8")
-    print(f"Wrote {dest}")
+    print("\n".join(lines))
 
 
 if __name__ == "__main__":

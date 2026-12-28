@@ -24,4 +24,11 @@ Read only: the single task row and acceptance criteria in `impl-plan.md`, the ar
 Fix only the listed findings, with a test that would have caught each. Re-run the full suite. Report each ID as fixed / not fixed (with reason).
 
 ## Output
-Do not commit. End with the `RESULT` block (files = every file changed) plus test counts in `summary`.
+Do not commit. End with this exact `RESULT` block (files = every file changed) plus test counts in `summary`:
+```
+RESULT
+status: DONE | NEEDS_INPUT | BLOCKED
+files: <comma-separated paths written/changed, or none>
+summary: <max 8 lines>
+questions: <numbered list, only when status is NEEDS_INPUT>
+```

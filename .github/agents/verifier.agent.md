@@ -22,4 +22,11 @@ Read only: `requirements.md` (FR/NFR + acceptance criteria), the "Testing Strate
 6. Verdict `PASS` only if all tests pass and the quality check passes.
 
 ## Output
-End with the `RESULT` block; include `verdict: PASS | FAIL` and pass/fail counts in `summary`.
+End with this exact `RESULT` block; include `verdict: PASS | FAIL` and pass/fail counts in `summary`:
+```
+RESULT
+status: DONE | NEEDS_INPUT | BLOCKED
+files: <comma-separated paths written/changed, or none>
+summary: <max 8 lines>
+questions: <numbered list, only when status is NEEDS_INPUT>
+```

@@ -30,4 +30,11 @@ Read only: `requirements.md` (FR/NFR + acceptance criteria), the git diff `git d
 5. Verdict `APPROVE` only if no BLOCKER or MAJOR finding is Open.
 
 ## Output
-End with the `RESULT` block; include `verdict:` and counts per severity in `summary`.
+End with this exact `RESULT` block; include `verdict:` and counts per severity in `summary`:
+```
+RESULT
+status: DONE | NEEDS_INPUT | BLOCKED
+files: <comma-separated paths written/changed, or none>
+summary: <max 8 lines>
+questions: <numbered list, only when status is NEEDS_INPUT>
+```

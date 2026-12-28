@@ -29,4 +29,11 @@ Read only: summary/FR titles of `requirements.md`, task titles in `impl-plan.md`
 3. Return the PR URL.
 
 ## Output
-End with the `RESULT` block; include the PR URL in `summary` for CREATE.
+End with this exact `RESULT` block; include the PR URL in `summary` for CREATE:
+```
+RESULT
+status: DONE | NEEDS_INPUT | BLOCKED
+files: <comma-separated paths written/changed, or none>
+summary: <max 8 lines>
+questions: <numbered list, only when status is NEEDS_INPUT>
+```
