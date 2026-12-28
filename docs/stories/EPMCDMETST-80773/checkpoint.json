@@ -1,16 +1,18 @@
 {
   "story": "EPMCDMETST-80773",
-  "created": "2026-12-22T11:20:03+00:00",
-  "updated": "2026-12-22T11:26:32+00:00",
+  "created": "2026-12-24T16:58:36+00:00",
+  "updated": "2026-12-28T05:40:09+00:00",
   "phases": {
     "requirements": {
-      "status": "in_progress",
+      "status": "approved",
       "iterations": 0,
       "limit": 3,
-      "outputs": [],
+      "outputs": [
+        "docs/stories/EPMCDMETST-80773/requirements.md"
+      ],
       "note": "",
-      "updated": "2026-12-22T11:26:32+00:00",
-      "approved_at": null
+      "updated": "2026-12-28T05:40:09+00:00",
+      "approved_at": "2026-12-28T05:40:09+00:00"
     },
     "architecture": {
       "status": "pending",
@@ -76,5 +78,22 @@
       "approved_at": null
     }
   },
-  "tasks": {}
+  "tasks": {
+    "requirements": {
+      "status": "pending",
+      "updated": "2026-12-24T16:59:23+00:00"
+    },
+    "architecture": {
+      "status": "pending",
+      "updated": "2026-12-24T16:59:23+00:00"
+    },
+    "design_review": {
+      "status": "pending",
+      "updated": "2026-12-24T16:59:23+00:00"
+    },
+    "planning": {
+      "status": "pending",
+      "updated": "2026-12-24T16:59:24+00:00"
+    }
+  }
 }
