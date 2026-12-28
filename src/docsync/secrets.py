@@ -9,7 +9,8 @@ class SecretDetectedError(Exception):
 
 _ASSIGNMENT_PATTERN = re.compile(
     r"\b(?:"
-    r"password|passwd|pwd|secret|token|credential|"
+    r"password|passwd|pwd|secret|client[_-]secret|"
+    r"aws[_-]secret[_-]access[_-]key|token|credential|key|"
     r"api[_-]?key|access[_-]?key|private[_-]?key"
     r")\b\s*(?:=|:)\s*[^\s,;]+",
     re.IGNORECASE,
