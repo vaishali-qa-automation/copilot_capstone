@@ -1,9 +1,11 @@
 # Design Review - EPMCDMETST-80773
 
-**Reviewed:** architecture.md rev 2   **Verdict:** APPROVE   **Review round:** 2
+**Reviewed:** architecture.md rev 3   **Verdict:** APPROVE   **Review round:** 2
 
 ## 1. Summary
 The revised architecture resolves the Round 1 NFR-001 finding. It defines a fail-closed secret-handling policy for heading labels, complete rendered index text, filenames, and the complete generated README, with fixed safe output and no README modification. Its test strategy explicitly requires secret scans of stdout, stderr, and the generated README with zero hits. All requirements remain mapped to components, and no BLOCKER or MAJOR finding remains open.
+
+Architecture rev 3 reconciles the exact empty/missing docs stdout text to `Not Found: no Markdown files found in docs/` in §§5–7, matching the latest requirements and acceptance criteria. This reconciliation does not change the resolved NFR-001 decision or any requirement/component mapping, so the existing APPROVE remains valid and no new finding or required architecture change is added.
 
 ## 2. Findings
 | ID | Severity (BLOCKER/MAJOR/MINOR) | Area | Finding | Recommendation | Status (Open/Resolved/Accepted) |
